@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 500" width="1180" height="500" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" role="img" aria-label="Front-end amplitude response before and after the edge-RB fix">
+<title>Front-end amplitude response before and after the edge-RB fix</title>
+<defs><marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b29"/></marker><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A32D2D"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b66"/></marker><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6D28D9"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30.0" y="24.0" font-size="15" fill="#2b2b29" font-weight="700" text-anchor="start" dominant-baseline="central">The edge-RB fix: the filters were quietly eating my outermost resource blocks</text>
+<text x="30.0" y="50.0" font-size="12" fill="#2b2b29" font-weight="700" text-anchor="start" dominant-baseline="central">Channel filter × resampler, amplitude response computed from the same filter designs GNU Radio uses</text>
+<rect x="90.0" y="80.0" width="670.0" height="320.0" rx="0" fill="none" stroke="#6b6b66" stroke-width="1"/>
+<line x1="90.0" y1="109.1" x2="760.0" y2="109.1" stroke="#cfcfca" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="82.0" y="109.1" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">0 dB</text>
+<line x1="90.0" y1="138.2" x2="760.0" y2="138.2" stroke="#cfcfca" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="82.0" y="138.2" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">-3 dB</text>
+<line x1="90.0" y1="206.1" x2="760.0" y2="206.1" stroke="#cfcfca" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="82.0" y="206.1" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">-10 dB</text>
+<line x1="90.0" y1="303.0" x2="760.0" y2="303.0" stroke="#cfcfca" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="82.0" y="303.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">-20 dB</text>
+<line x1="90.0" y1="400.0" x2="760.0" y2="400.0" stroke="#cfcfca" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="82.0" y="400.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">-30 dB</text>
+<text x="90.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">500 kHz</text>
+<text x="224.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">600 kHz</text>
+<text x="358.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">700 kHz</text>
+<text x="492.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">800 kHz</text>
+<text x="626.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">900 kHz</text>
+<text x="760.0" y="414.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">1000 kHz</text>
+<rect x="304.4" y="80.0" width="241.2" height="320.0" rx="0" fill="#E3F2EC" stroke="none" stroke-width="0" fill-opacity="0.6"/>
+<line x1="545.6" y1="80.0" x2="545.6" y2="400.0" stroke="#0F6E56" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="425.0" y="94.0" font-size="10" fill="#0F6E56" font-weight="700" text-anchor="middle" dominant-baseline="central">the outermost RB</text>
+<text x="425.0" y="108.0" font-size="10" fill="#0F6E56" font-weight="400" text-anchor="middle" dominant-baseline="central">(660–840 kHz)</text>
+<polyline points="90.0,109.1 96.7,109.1 103.4,109.1 110.1,109.0 116.8,109.0 123.5,109.0 130.2,108.9 136.9,108.9 143.6,108.9 150.3,108.8 157.0,108.8 163.7,108.8 170.4,108.9 177.1,108.9 183.8,108.9 190.5,108.9 197.2,109.0 203.9,109.0 210.6,109.1 217.3,109.1 224.0,109.1 230.7,109.2 237.4,109.2 244.1,109.2 250.8,109.2 257.5,109.1 264.2,109.1 270.9,109.1 277.6,109.0 284.3,109.0 291.0,109.0 297.7,108.9 304.4,108.9 311.1,108.9 317.8,108.9 324.5,108.9 331.2,108.8 337.9,108.8 344.6,108.8 351.3,108.8 358.0,108.8 364.7,108.8 371.4,108.8 378.1,108.8 384.8,108.8 391.5,108.8 398.2,108.9 404.9,109.0 411.6,109.2 418.3,109.5 425.0,109.9 431.7,110.4 438.4,111.2 445.1,112.2 451.8,113.6 458.5,115.1 465.2,117.0 471.9,119.5 478.6,122.3 485.3,125.6 492.0,129.5 498.7,133.9 505.4,139.1 512.1,144.9 518.8,151.5 525.5,158.8 532.2,167.0 538.9,176.1 545.6,186.1 552.3,197.0 559.0,209.1 565.7,222.2 572.4,236.4 579.1,251.9 585.8,268.6 592.5,286.7 599.2,306.1 605.9,327.2 612.6,349.7 619.3,373.9 626.0,399.9 632.7,400.0 639.4,400.0 646.1,400.0 652.8,400.0 659.5,400.0 666.2,400.0 672.9,400.0 679.6,400.0 686.3,400.0 693.0,400.0 699.7,400.0 706.4,400.0 713.1,400.0 719.8,400.0 726.5,400.0 733.2,400.0 739.9,400.0 746.6,400.0 753.3,400.0 760.0,400.0" fill="none" stroke="#A32D2D" stroke-width="2"/>
+<polyline points="90.0,109.1 96.7,109.1 103.4,109.1 110.1,109.1 116.8,109.1 123.5,109.1 130.2,109.1 136.9,109.1 143.6,109.2 150.3,109.2 157.0,109.2 163.7,109.2 170.4,109.2 177.1,109.2 183.8,109.2 190.5,109.1 197.2,109.1 203.9,109.1 210.6,109.1 217.3,109.1 224.0,109.1 230.7,109.1 237.4,109.1 244.1,109.1 250.8,109.1 257.5,109.2 264.2,109.2 270.9,109.2 277.6,109.2 284.3,109.2 291.0,109.2 297.7,109.2 304.4,109.2 311.1,109.1 317.8,109.1 324.5,109.1 331.2,109.1 337.9,109.1 344.6,109.1 351.3,109.1 358.0,109.1 364.7,109.1 371.4,109.2 378.1,109.2 384.8,109.2 391.5,109.2 398.2,109.2 404.9,109.2 411.6,109.2 418.3,109.2 425.0,109.1 431.7,109.1 438.4,109.1 445.1,109.1 451.8,109.1 458.5,109.1 465.2,109.1 471.9,109.1 478.6,109.1 485.3,109.1 492.0,109.0 498.7,109.0 505.4,108.9 512.1,108.9 518.8,109.0 525.5,109.1 532.2,109.4 538.9,109.9 545.6,110.5 552.3,111.6 559.0,113.2 565.7,115.4 572.4,118.4 579.1,122.5 585.8,127.7 592.5,134.5 599.2,143.0 605.9,153.5 612.6,166.2 619.3,181.4 626.0,199.4 632.7,220.4 639.4,244.7 646.1,272.7 652.8,304.6 659.5,340.9 666.2,382.4 672.9,400.0 679.6,400.0 686.3,400.0 693.0,400.0 699.7,400.0 706.4,400.0 713.1,400.0 719.8,400.0 726.5,400.0 733.2,400.0 739.9,400.0 746.6,400.0 753.3,400.0 760.0,400.0" fill="none" stroke="#0F6E56" stroke-width="2"/>
+<circle cx="492.0" cy="129.5" r="3.5" fill="#A32D2D" stroke="none"/>
+<text x="486.0" y="141.5" font-size="9.5" fill="#A32D2D" font-weight="700" text-anchor="end" dominant-baseline="central">-2.1</text>
+<circle cx="525.5" cy="158.8" r="3.5" fill="#A32D2D" stroke="none"/>
+<text x="519.5" y="170.8" font-size="9.5" fill="#A32D2D" font-weight="700" text-anchor="end" dominant-baseline="central">-5.1</text>
+<circle cx="545.6" cy="186.1" r="3.5" fill="#A32D2D" stroke="none"/>
+<text x="539.6" y="198.1" font-size="9.5" fill="#A32D2D" font-weight="700" text-anchor="end" dominant-baseline="central">-7.9</text>
+<text x="170.4" y="244.8" font-size="10.5" fill="#A32D2D" font-weight="700" text-anchor="start" dominant-baseline="central">before: 850 / 150 kHz filter,</text>
+<text x="170.4" y="259.8" font-size="10.5" fill="#A32D2D" font-weight="700" text-anchor="start" dominant-baseline="central">resampler fbw 0.4 (default)</text>
+<text x="170.4" y="307.9" font-size="10.5" fill="#0F6E56" font-weight="700" text-anchor="start" dominant-baseline="central">after: 900 / 100 kHz filter,</text>
+<text x="170.4" y="322.9" font-size="10.5" fill="#0F6E56" font-weight="700" text-anchor="start" dominant-baseline="central">resampler fbw 0.45</text>
+<text x="425.0" y="434.0" font-size="10" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">offset from the window centre (same on both sides)</text>
+<text x="800.0" y="90.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">What it did to the decoder:</text>
+<text x="800.0" y="107.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="800.0" y="124.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• Before: −2.1 / −5.1 / −7.9 dB at 800 / 825 / 840 kHz.</text>
+<text x="810.0" y="141.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">A phone in the edge RB arrived tilted, up to 8 dB</text>
+<text x="810.0" y="158.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">weaker at its outer sub-carriers. That RB could</text>
+<text x="810.0" y="175.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">miss the “occupied” test, and its DMRS match and</text>
+<text x="810.0" y="192.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">channel estimate got worse exactly where the</text>
+<text x="810.0" y="209.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">small, decodable phones live.</text>
+<text x="800.0" y="226.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="800.0" y="243.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• After: flat within 0.2 dB out to ±840 kHz.</text>
+<text x="800.0" y="260.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="800.0" y="277.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">You found it on air: narrow bursts next to the Band 5</text>
+<text x="800.0" y="294.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">PUCCH strip only decoded once you widened the filter.</text>
+<text x="800.0" y="311.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">I then measured the whole chain in GNU Radio and</text>
+<text x="800.0" y="328.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">opened up the resampler too (its default is −3 dB</text>
+<text x="800.0" y="345.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">near the window edge).</text>
+<text x="30.0" y="480.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">Why not just ask the RTL for 1.92 MS/s? At 2.4 MS/s its own anti-alias roll-off happens beyond ±1.2 MHz, well outside the ±840 kHz I keep.</text>
+</svg>

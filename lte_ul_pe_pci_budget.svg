@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" role="img" aria-label="DMRS group hopping reveals the cell, and the CPU budget decides which slots get decoded">
+<title>DMRS group hopping reveals the cell, and the CPU budget decides which slots get decoded</title>
+<defs><marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b29"/></marker><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A32D2D"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b66"/></marker><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6D28D9"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30.0" y="24.0" font-size="15" fill="#2b2b29" font-weight="700" text-anchor="start" dominant-baseline="central">Two extras: the phones give away their cell, and a credit bucket shares out my CPU</text>
+<text x="30.0" y="52.0" font-size="12" fill="#2b2b29" font-weight="700" text-anchor="start" dominant-baseline="central">A · The DMRS group u that each decoded slot used, over one 10 ms frame (20 slots), for cell PCI 114</text>
+<rect x="80.0" y="80.0" width="640.0" height="170.0" rx="0" fill="none" stroke="#6b6b66" stroke-width="1"/>
+<line x1="80.0" y1="250.0" x2="720.0" y2="250.0" stroke="#cfcfca" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="72.0" y="250.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">0</text>
+<line x1="80.0" y1="191.4" x2="720.0" y2="191.4" stroke="#cfcfca" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="72.0" y="191.4" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">10</text>
+<line x1="80.0" y1="132.8" x2="720.0" y2="132.8" stroke="#cfcfca" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="72.0" y="132.8" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">20</text>
+<line x1="80.0" y1="80.0" x2="720.0" y2="80.0" stroke="#cfcfca" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="72.0" y="80.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="end" dominant-baseline="central">29</text>
+<polyline points="96.0,80.0 128.0,191.4 160.0,115.2 192.0,220.7 224.0,238.3 256.0,209.0 288.0,91.7 320.0,179.7 352.0,179.7 384.0,144.5 416.0,214.8 448.0,167.9 480.0,115.2 512.0,132.8 544.0,220.7 576.0,156.2 608.0,226.6 640.0,220.7 672.0,85.9 704.0,132.8" fill="none" stroke="#6D28D9" stroke-width="1.4"/>
+<circle cx="96.0" cy="80.0" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="128.0" cy="191.4" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="160.0" cy="115.2" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="192.0" cy="220.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="224.0" cy="238.3" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="256.0" cy="209.0" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="288.0" cy="91.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="320.0" cy="179.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="352.0" cy="179.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="384.0" cy="144.5" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="416.0" cy="214.8" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="448.0" cy="167.9" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="480.0" cy="115.2" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="512.0" cy="132.8" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="544.0" cy="220.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="576.0" cy="156.2" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="608.0" cy="226.6" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="640.0" cy="220.7" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="672.0" cy="85.9" r="3.5" fill="#6D28D9" stroke="none"/>
+<circle cx="704.0" cy="132.8" r="3.5" fill="#6D28D9" stroke="none"/>
+<polyline points="96.0,109.3 704.0,109.3" fill="none" stroke="#0F6E56" stroke-width="2.2"/>
+<circle cx="96.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="96.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text>
+<circle cx="128.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="160.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="160.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text>
+<circle cx="192.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="224.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="224.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text>
+<circle cx="256.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="288.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="288.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text>
+<circle cx="320.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="352.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="352.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">8</text>
+<circle cx="384.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="416.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="416.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">10</text>
+<circle cx="448.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="480.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="480.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">12</text>
+<circle cx="512.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="544.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="544.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">14</text>
+<circle cx="576.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="608.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="608.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">16</text>
+<circle cx="640.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<circle cx="672.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="672.0" y="263.0" font-size="9.5" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">18</text>
+<circle cx="704.0" cy="109.3" r="3" fill="#0F6E56" stroke="none"/>
+<text x="400.0" y="278.0" font-size="10" fill="#6b6b66" font-weight="400" text-anchor="middle" dominant-baseline="central">slot number in the frame</text>
+<text x="730.0" y="109.3" font-size="10.5" fill="#0F6E56" font-weight="700" text-anchor="start" dominant-baseline="central">hopping off: u = 114 mod 30 = 24</text>
+<text x="730.0" y="191.4" font-size="10.5" fill="#6D28D9" font-weight="700" text-anchor="start" dominant-baseline="central">hopping on: a pseudo-random</text>
+<text x="730.0" y="206.4" font-size="10.5" fill="#6D28D9" font-weight="400" text-anchor="start" dominant-baseline="central">pattern seeded by floor(114 ÷ 30) = 3,</text>
+<text x="730.0" y="221.4" font-size="10.5" fill="#6D28D9" font-weight="400" text-anchor="start" dominant-baseline="central">shifted by 114 mod 30</text>
+<text x="40.0" y="300.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">Every phone in a cell picks its DMRS sequence group from the cell’s PCI, so all the phones I decode should agree. After 60 decoded slots:</text>
+<text x="40.0" y="318.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• if one u turns up in more than 80 % of slots, group hopping is off and u = PCI mod 30 (if the cell’s Δss = 0). PCI 114 → 24, PCI 389 → 29.</text>
+<text x="40.0" y="336.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• otherwise I try all 17 possible seeds × 20 slot offsets of LTE’s hopping pattern. The fit that explains ≥ 80 % of slots (1.5× the next) gives the PCI</text>
+<text x="50.0" y="354.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">AND the slot number inside the radio frame, from the uplink alone. In simulation it recovered PCI 389 this way. Not confirmed on air yet.</text>
+<text x="30.0" y="395.0" font-size="12" fill="#2b2b29" font-weight="700" text-anchor="start" dominant-baseline="central">B · The CPU budget: Python can’t decode every busy slot of a busy cell, so slots earn decoding time</text>
+<rect x="70.0" y="430.0" width="120.0" height="150.0" rx="4" fill="#fafaf7" stroke="#2b2b29" stroke-width="1.4"/>
+<rect x="72.0" y="500.0" width="116.0" height="78.0" rx="0" fill="#FDF1E3" stroke="none" stroke-width="0"/>
+<line x1="70.0" y1="448.0" x2="190.0" y2="448.0" stroke="#A32D2D" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="198.0" y="448.0" font-size="10" fill="#A32D2D" font-weight="700" text-anchor="start" dominant-baseline="central">cap: 0.3 s</text>
+<text x="130.0" y="540.0" font-size="12" fill="#B45309" font-weight="700" text-anchor="middle" dominant-baseline="central">credit</text>
+<path d="M130.0 404.0 L130.0 490.0" fill="none" stroke="#0F6E56" stroke-width="1.6" marker-end="url(#ahg)"/>
+<text x="140.0" y="412.0" font-size="10.5" fill="#0F6E56" font-weight="700" text-anchor="start" dominant-baseline="central">every slot (0.5 ms): + 0.5 ms × cpu_budget</text>
+<path d="M190.0 555.0 L270.0 555.0" fill="none" stroke="#A32D2D" stroke-width="1.6" marker-end="url(#ahc)"/>
+<text x="278.0" y="548.0" font-size="10.5" fill="#A32D2D" font-weight="700" text-anchor="start" dominant-baseline="central">decoding a busy slot</text>
+<text x="278.0" y="563.0" font-size="10.5" fill="#A32D2D" font-weight="400" text-anchor="start" dominant-baseline="central">spends its real CPU time</text>
+<text x="560.0" y="425.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">With cpu_budget = 0.5 the decoder uses at most half of real time on average.</text>
+<text x="560.0" y="443.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">A busy slot is decoded only while there’s credit left; otherwise it’s skipped</text>
+<text x="560.0" y="461.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">and counted (“busy slots skipped for CPU” in the [pusch] line).</text>
+<text x="560.0" y="479.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">Quiet spells save up credit, so a burst after a pause is decoded completely.</text>
+<text x="560.0" y="497.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="560.0" y="515.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">It replaced a fixed “decode 1 frame in 8” rule after a low decode rate on air:</text>
+<text x="560.0" y="533.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• light traffic (PCI 114, simulated): 403 allocations decoded instead of 59;</text>
+<text x="560.0" y="551.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">• fully loaded (97 % busy): about 1 busy slot in 5. That’s the Python limit.</text>
+<text x="560.0" y="569.0" font-size="11" fill="#2b2b29" font-weight="400" text-anchor="start" dominant-baseline="central">On a fast PC, cpu_budget = 0.8.</text>
+</svg>
