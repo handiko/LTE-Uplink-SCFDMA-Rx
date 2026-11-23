@@ -2,6 +2,9 @@
 
 *Every LTE cell is a two-way conversation. The tower's half is easy to find: it never stops talking, it announces its name every 5 ms, and my downlink receiver has already read it. The phones' half sits 45 MHz lower and is a mess of short, overlapping bursts, each from a different handset with its own clock, its own power and its own slice of spectrum, and nothing anywhere to say where a burst starts. This is the story of `lte_ul_scfdma.grc`, the flowgraph that takes a 1.7 MHz keyhole view of that mess and turns individual phones' transmissions into clean QPSK, 16-QAM and 64-QAM constellations. It covers how it started, how every block works, what went wrong on the way, and what my screenshots from three uplink carriers in Indonesia actually show.*
 
+![](screen.png)
+
+
 ---
 
 ## Why I did this
