@@ -4,7 +4,6 @@
 
 ![](ss.png)
 
-
 ---
 
 ## Why I did this
@@ -43,7 +42,7 @@ The files:
 
 - **lte_ul_scfdma.grc**: the flowgraph. The Python Module and both Python blocks are inside it.
 - **lte_ul_scfdma_explained.md**: the technical note, with every threshold and test result.
-- **lte_ul_pe_\*.svg**: the eleven diagrams in this document. Keep them in the same folder.
+- **lte_ul_pe_\*.svg**: the eleven figures in this document, drawn as signal-flow diagrams and plots in the same style as my other write-ups. Keep them in the same folder.
 - **lte_mib_qam_plain_english.md**: the downlink story. This document refers to it for the QAM classifier, which the two receivers share.
 
 ---
@@ -54,9 +53,9 @@ As always:
 
 > Put each operation in a stock block if one exists. Use an Embedded Python Block (EPB) only for what GNU Radio cannot do natively.
 
-![The whole receiver: RTL-SDR, stock front end and FFT blocks, the Sync and Decoder Python blocks, the shared module, the displays, and the message loop from the decoder back to the sync block](lte_ul_pe_big_picture.svg)
+![Fig. 1: The whole receiver: RTL-SDR, stock front end and FFT blocks, the Sync and Decoder Python blocks, the shared module, the displays, and the message loop from the decoder back to the sync block](lte_ul_pe_big_picture.svg)
 
-Blue is hardware, green boxes are stock blocks, coral ones are my two Python blocks, violet is the shared Python Module, grey ones are displays. Solid arrows carry samples; dashed arrows carry messages.
+Plain boxes are stock blocks; double-bordered boxes are my two Python blocks; a dashed frame groups the symbols that one GRC block implements (the Freq Xlating FFT Filter is a mixer followed by a low-pass filter, for example); boxes with a little screen icon are displays. Solid arrows carry samples, with a slash marking the vector width; dashed arrows carry messages.
 
 Stock blocks tune, remove the dongle's DC spike, filter, resample, run the FFT, pick out 112 FFT bins and draw everything. The two Python blocks do what no stock block can:
 
@@ -69,7 +68,7 @@ Like the downlink receiver, there's a **dashed arrow running backwards**, from t
 
 ## Part 1: where the phones talk, and the keyhole I look through
 
-![An LTE uplink carrier: 50 resource blocks with PUCCH at both edges and phones' allocations in between, three window positions, and one slot as the decoder sees it](lte_ul_pe_carrier.svg)
+![Fig. 2: An LTE uplink carrier: 50 resource blocks with PUCCH at both edges and phones' allocations in between, three window positions, and one slot as the decoder sees it](lte_ul_pe_carrier.svg)
 
 ### Two halves, 45 MHz apart
 
@@ -126,7 +125,7 @@ What *can* be seen: **how** each phone transmits. Its modulation and signal qual
 
 ## Part 3: SC-FDMA, the phones' version of OFDM
 
-![How a phone builds its SC-FDMA signal, the seven symbols of a slot with the DMRS in symbol 3, and the uplink's half-sub-carrier shift](lte_ul_pe_scfdma.svg)
+![Fig. 3: How a phone builds its SC-FDMA signal, the seven symbols of a slot with the DMRS in symbol 3, and the uplink's half-sub-carrier shift](lte_ul_pe_scfdma.svg)
 
 ### One extra step
 
@@ -167,7 +166,7 @@ The shift doesn't need its own block either. Part 5 shows how the Sync block mea
 
 ## Part 4: the front end, all stock blocks
 
-![Front-end amplitude response before and after the fix: the old filter settings lost 2, 5 and 8 dB at 800, 825 and 840 kHz](lte_ul_pe_frontend.svg)
+![Fig. 4: Front-end amplitude response before and after the fix: the old filter settings lost 2, 5 and 8 dB at 800, 825 and 840 kHz](lte_ul_pe_frontend.svg)
 
 Five stock blocks prepare the signal:
 
@@ -187,7 +186,7 @@ Five stock blocks prepare the signal:
 
 ## Part 5: Python block 1, the Sync: finding a beat in a signal that has none
 
-![The cyclic-prefix correlation folded over the 960-sample slot shows seven peaks; the frequency offset including the 7.5 kHz shift comes from their phase](lte_ul_pe_sync.svg)
+![Fig. 5: The cyclic-prefix correlation folded over the 960-sample slot shows seven peaks; the frequency offset including the 7.5 kHz shift comes from their phase](lte_ul_pe_sync.svg)
 
 ### Using the prefix as a beat
 
@@ -246,7 +245,7 @@ A branch of the same stream feeds the **resource-grid display**: another Keep M 
 
 ## Part 7: the decoder learns its window
 
-![The decoder votes on the RB grid phase from allocation edges, finds which symbol holds the DMRS, and asks the Sync block to move its slot grid](lte_ul_pe_learn.svg)
+![Fig. 6: The decoder votes on the RB grid phase from allocation edges, finds which symbol holds the DMRS, and asks the Sync block to move its slot grid](lte_ul_pe_learn.svg)
 
 The decoder starts knowing nothing about the window. Before it can demodulate a single phone it has to learn three things.
 
@@ -286,7 +285,7 @@ Two lessons from the journey are built into this loop:
 
 ## Part 8: every slot, who's who
 
-![The DMRS search: the right sequence collapses into a few taps, all 30 groups compared, the chirp-slice trap, and splitting a busy run into phones](lte_ul_pe_dmrs.svg)
+![Fig. 7: The DMRS search: the right sequence collapses into a few taps, all 30 groups compared, the chirp-slice trap, and splitting a busy run into phones](lte_ul_pe_dmrs.svg)
 
 Once locked, the decoder goes through every busy slot (or as many as the CPU allows: Part 13). It works in resource blocks now: 9 of them, each 12 sub-carriers.
 
@@ -344,7 +343,7 @@ The winning sequence also gives me the channel on every sub-carrier of the alloc
 
 ## Part 10: from noise-like bins to a QAM grid
 
-![The demodulation chain on a simulated 16-QAM phone: noise-like bins, MMSE equalisation, the inverse DFT that reveals a grid, and the per-symbol phase fix; the 4th-moment values](lte_ul_pe_demod.svg)
+![Fig. 8: The demodulation chain on a simulated 16-QAM phone: noise-like bins, MMSE equalisation, the inverse DFT that reveals a grid, and the per-symbol phase fix; the 4th-moment values](lte_ul_pe_demod.svg)
 
 For each phone the decoder now has its allocation, its channel and its noise level. Four steps follow, all shown in the diagram on a simulated 16-QAM phone at about 22 dB:
 
@@ -385,7 +384,7 @@ There's no rank-2 MIMO puzzle here as in the downlink: LTE phones almost always 
 
 ## Part 12: the phones give away their cell
 
-![DMRS sequence group per slot for PCI 114 with group hopping off and on; the CPU budget as a credit bucket](lte_ul_pe_pci_budget.svg)
+![Fig. 9: DMRS sequence group per slot for PCI 114 with group hopping off and on; the CPU budget as a credit bucket](lte_ul_pe_pci_budget.svg)
 
 Every phone in a cell derives its DMRS sequence group **u** from the cell's **PCI** (physical cell ID). So the u values the decoder finds aren't random: they're a fingerprint of the cell. There are two cases:
 
@@ -462,7 +461,7 @@ And then this latest round of screenshots, which the next two parts read.
 
 ## Part 16: what Gqrx showed
 
-![The three uplink carriers: what Gqrx showed in each, and which windows I ran](lte_ul_pe_onair.svg)
+![Fig. 10: The three uplink carriers: what Gqrx showed in each, and which windows I ran](lte_ul_pe_onair.svg)
 
 Before the flowgraph, Gqrx. A 2.4 MHz Gqrx view with fine FFT resolution is the best way to choose a window: it shows where the PUCCH is, which RBs are busy, and how wide the bursts are. All frequencies below are read off the screenshots, so treat them as ±5 kHz.
 
@@ -505,7 +504,7 @@ What the steady signal is remains open. Candidates: a phone with a persistent al
 
 ## Part 17: what the flowgraph showed
 
-![How to read the PUSCH map and the resource-grid raster, with the patterns from my screenshots](lte_ul_pe_screens.svg)
+![Fig. 11: How to read the PUSCH map and the resource-grid raster, with the patterns from my screenshots](lte_ul_pe_screens.svg)
 
 Four flowgraph screenshots, from three window positions on the 945.2 MHz cell. First, how to read the displays.
 
