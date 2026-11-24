@@ -1,6 +1,6 @@
 # Eavesdropping on the Phones' Side of the Conversation: LTE Uplink Constellations with an RTL-SDR
 
-*Every LTE cell is a two-way conversation. The tower's half is easy to find: it never stops talking, it announces its name every 5 ms, and my downlink receiver has already read it. The phones' half sits 45 MHz lower and is a mess of short, overlapping bursts, each from a different handset with its own clock, its own power and its own slice of spectrum, and nothing anywhere to say where a burst starts. This is the story of `lte_ul_scfdma.grc`, the flowgraph that takes a 1.7 MHz keyhole view of that mess and turns individual phones' transmissions into clean QPSK, 16-QAM and 64-QAM constellations. It covers how it started, how every block works, what went wrong on the way, and what my screenshots from three uplink carriers in Indonesia actually show.*
+*Every LTE cell is a two-way conversation. The tower's half is easy to find: it never stops talking, it announces its name every 5 ms, and my downlink receiver has already read it. The phones' half sits 45 MHz lower and is a mess of short, overlapping bursts, each from a different handset with its own clock, its own power and its own slice of spectrum, and nothing anywhere to say where a burst starts. This is the story of `lte_ul_scfdma.grc`, the flowgraph that takes a 1.7 MHz keyhole view of that mess and turns individual phones' transmissions into clean QPSK, 16-QAM and 64-QAM constellations. It covers how it started, how every block works, what went wrong on the way, and what my screenshots from three uplink carriers in Indonesia actually show, starting with the best result so far: Experiment 1, Telkomsel's uplink at 881.30 MHz.*
 
 ![](ss.png)
 
@@ -22,7 +22,7 @@ The uplink is a much harder target than the downlink, for reasons Part 2 explain
 - **Part 13** is about sharing out the CPU.
 - **Part 14** is how I tested all of it before pointing it at a real tower.
 - **Part 15** is the journey: what went wrong on air, and what I changed.
-- **Parts 16 and 17** read my screenshots: Gqrx first, then the flowgraph.
+- **Parts 16 and 17** read my screenshots: Gqrx first, then the flowgraph. Both start with **Experiment 1** (Telkomsel, 881.30 MHz), the reference result that the other experiments are compared with.
 - **Part 18** explains the console.
 
 DSP and LTE words show up (resource block, DMRS, Zadoff-Chu, MMSE, MER…). I explain each one the first time. Where I'm interpreting a picture rather than reading a number, I say how sure I am.
@@ -31,7 +31,7 @@ DSP and LTE words show up (resource block, DMRS, Zadoff-Chu, MMSE, MER…). I ex
 
 ## What I used
 
-- **RTL-SDR dongle** (R820T), ppm correction 34, gain 30–40 dB (Gqrx showed me that weak sites need 35–40).
+- **RTL-SDR dongle** (R820T), ppm correction 34, gain 30–40 dB (30 dB was enough for Experiment 1; weak sites need 35–40).
 - **A small antenna** for the 800–900 MHz bands, indoors.
 - **Windows laptop** with **radioconda** (GNU Radio 3.10.9): stock blocks, two Embedded Python Blocks, and one Python Module holding the maths (numpy only).
 - **3GPP TS 36.211**, section 5: the LTE uplink physical layer.
@@ -74,9 +74,9 @@ Like the downlink receiver, there's a **dashed arrow running backwards**, from t
 
 LTE in Bands 5 and 8 is **FDD** (frequency-division duplex): the tower transmits on one frequency, the phones on another, both at once. In both bands the phones' frequency is exactly **45 MHz below** the tower's. So once my downlink receiver has found a cell, I know where its phones are:
 
-- the cell at **945.2 MHz** downlink (Band 8) → its uplink is centred on **900.2 MHz**;
-- Telkomsel's **930.0 MHz** cell → **885.0 MHz**;
-- Band 5 at **874.0 MHz** → **829.0 MHz**.
+- Telkomsel's **930.0 MHz** cell (Band 8) → its uplink is centred on **885.0 MHz** (Experiment 1);
+- Band 5 at **874.0 MHz** → **829.0 MHz** (Experiment 2);
+- the cell at **945.2 MHz** downlink (Band 8) → **900.2 MHz** (Experiment 3).
 
 The MIB from the downlink also gives the bandwidth. All three are 10 MHz carriers (the Band 5 one isn't confirmed yet): **50 resource blocks** of 180 kHz each (a **resource block**, RB, is 12 sub-carriers 15 kHz apart), 9 MHz of signal with 0.5 MHz of guard band on each side.
 
@@ -91,7 +91,7 @@ An RTL-SDR captures about 2 MHz. I keep **112 sub-carriers, 1.68 MHz**: **9 comp
 
 In the downlink that was fine: everything a phone needs to find the cell sits in the middle 72 sub-carriers. The uplink has no such middle. Worse, to undo a phone's spreading (Part 3) I need **all** of its sub-carriers. A phone whose allocation runs past my window edge is lost; it gets map value 7, "cut".
 
-So where I put the window matters more than anything else in this receiver. Part 15 tells how I found out the hard way: at the centre of a lightly loaded carrier, the tower hands out allocations wider than my whole window. At the **edges**, small allocations crowd in next to the PUCCH. The rule I ended up with:
+So where I put the window matters more than anything else in this receiver. Part 15 tells how I found out the hard way: at the centre of a lightly loaded carrier, the tower hands out allocations wider than my whole window. At the **edges**, small allocations crowd in next to the PUCCH. Experiment 1 is the clearest proof: a window on the lower edge of Telkomsel's carrier, PUCCH in its first column, and the busiest decoding I've seen. The rule I ended up with:
 
 > **Window centre = carrier edge ± 0.81 MHz.** That gives 9 complete RBs with the PUCCH RB inside. To move inward, step by multiples of 0.18 MHz. Never put the always-busy PUCCH RB just *outside* the window: then the partial RB at the edge is always busy, and the decoder treats every allocation touching that edge as cut.
 
@@ -388,12 +388,12 @@ There's no rank-2 MIMO puzzle here as in the downlink: LTE phones almost always 
 
 Every phone in a cell derives its DMRS sequence group **u** from the cell's **PCI** (physical cell ID). So the u values the decoder finds aren't random: they're a fingerprint of the cell. There are two cases:
 
-- **Group hopping off:** every phone uses the same group in every slot: **u = PCI mod 30**. For the 945.2 MHz cell (PCI 114) that's 24; for Telkomsel's PCI 389, 29. (This assumes the cell's extra offset Δss is 0, the usual setting.)
+- **Group hopping off:** every phone uses the same group in every slot: **u = PCI mod 30**. For Telkomsel's PCI 389 that's 29; for the 945.2 MHz cell (PCI 114), 24. (This assumes the cell's extra offset Δss is 0, the usual setting.)
 - **Group hopping on:** u jumps around from slot to slot in a pseudo-random pattern. The pattern comes from a Gold sequence seeded by floor(PCI ÷ 30), shifted by PCI mod 30, and it repeats every frame (20 slots).
 
 After 60 decoded slots the decoder checks: if one u shows up in more than 80 % of slots, hopping is off and it reports u. Otherwise it tries all 17 possible seeds × 20 possible slot offsets, and if one fits at least 80 % of slots (and 1.5 times better than the next), it reports **the PCI and the slot numbering inside the radio frame**, from the uplink alone, without ever hearing the tower.
 
-In simulation it recovered PCI 389 that way, with hopping on, and u = 11 for PCI 101 with hopping off. On air it's **not confirmed yet**: at 903.89 MHz the `DMRS:` line should say u = 24 or PCI 114. I haven't sent that line back yet.
+In simulation it recovered PCI 389 that way, with hopping on, and u = 11 for PCI 101 with hopping off. On air it's **not confirmed yet**: in Experiment 1 (881.30 MHz) the `DMRS:` line should say u = 29 or PCI 389, and at 903.89 MHz u = 24 or PCI 114. I haven't sent either line back yet.
 
 It's a nice cross-check for the whole receiver. A wrong u means I've decoded a phone of a different cell, or the receiver is fooling itself.
 
@@ -454,18 +454,33 @@ The simulation was clean. The air wasn't. Here's what happened, in order.
 12. **On air: an almost all-7 map at 881.3 MHz** (Telkomsel), with an intermediate version that had a loosened test in its learner. I suspected a wrong lock and replaced the learner with the DMRS search (Part 7), plus the health check.
 13. **The new learner, too eager.** It kept re-requesting the shift during GNU Radio's one-second latency. Now it waits for the new epoch.
 14. **On air: too few decodes.** The fixed "1 frame in 8" rule was replaced by the CPU budget, and the plots stopped waiting for 600 symbols before their first refresh.
-
-And then this latest round of screenshots, which the next two parts read.
+15. **On air: Telkomsel again, with the current version.** At **881.30 MHz** (RBs 0–8, PUCCH in the first column) the receiver produced the densest map so far and clean QPSK, 16-QAM and 64-QAM at the same time. The same frequency that gave the all-7 map in step 12 now works, which also confirms that step 12 was the learner, not the location. (I saw more decodes at 881.30 than at 881.31 MHz; both give the same RB grid, so I put that down to traffic varying from minute to minute.) This is **Experiment 1** in the next two parts.
 
 ---
 
 ## Part 16: what Gqrx showed
 
-![Fig. 10: The three uplink carriers: what Gqrx showed in each, and which windows I ran](lte_ul_pe_onair.svg)
+![Fig. 10: The three uplink carriers as Experiments 1–3: what Gqrx showed in each, and which windows I ran](lte_ul_pe_onair.svg)
 
-Before the flowgraph, Gqrx. A 2.4 MHz Gqrx view with fine FFT resolution is the best way to choose a window: it shows where the PUCCH is, which RBs are busy, and how wide the bursts are. All frequencies below are read off the screenshots, so treat them as ±5 kHz.
+Before the flowgraph, Gqrx. A 2.4 MHz Gqrx view with fine FFT resolution is the best way to choose a window: it shows where the PUCCH is, which RBs are busy, and how wide the bursts are. All frequencies below are read off the screenshots (650 pixels per MHz on my screen), so treat them as ±5 kHz.
 
-### Band 5 at 832.5 MHz (Screenshot_2695, 2696, 2697)
+### Experiment 1: Telkomsel at 881.29 MHz (Screenshot_2819)
+
+The uplink of Telkomsel's 930.0 MHz cell (PCI 389, 10 MHz), so 880.50–889.50 MHz. Gqrx was tuned to 881.29 MHz, gain 30 dB, and the view shows the carrier's bottom 11 RBs:
+
+| What | Where (MHz) | RB |
+|---|---|---|
+| **PUCCH strip**, continuous, sometimes much stronger (yellow) for a while | 880.50–880.68 | 0 |
+| A lighter, textured block next to it | 880.68–880.86 | 1 |
+| A quiet gap | 880.86–881.04 | 2 |
+| Bursts | 881.04–881.22 | 3 |
+| **Dense traffic**: many bursts of all widths, edges at 881.40, 881.58, 881.76, 881.94, 882.11 and 882.30 | from 881.22 up | 4 and up |
+
+Every edge falls on the 180 kHz grid counted from 880.50 MHz, within a pixel or two. That's what makes this carrier so easy to aim at: the grid, the PUCCH and the edge are all visible in one screenshot. The window **881.30 MHz** covers RBs 0–8 (880.50–882.12) exactly.
+
+An earlier look at the same carrier from another location (Screenshot_2707, gain at Gqrx's maximum of 49.6 dB) showed the same layout: PUCCH in RB 0, bursts in RB 1, 3-RB bursts in RBs 6–8, more from RB 9 up, and a narrow line at 880.27 MHz just below the carrier. The difference is level: 30 dB was plenty for Experiment 1.
+
+### Experiment 2: Band 5 at 832.5 MHz (Screenshot_2695, 2696, 2697)
 
 - **The PUCCH strip, 833.31–833.50 MHz**, bright and continuous in all three. That's the carrier's top RB (RB 49 if the top edge is 833.50 MHz).
 - **A weaker band just below it, about 833.14–833.32 MHz** (RB 48). Lighter, with gaps. My best guess is a second PUCCH RB with fewer users on it (medium-low confidence). It's too narrow to be the random-access slot phones use for their first contact, which is 6 RBs wide.
@@ -474,17 +489,7 @@ Before the flowgraph, Gqrx. A 2.4 MHz Gqrx view with fine FFT resolution is the 
 
 This is the carrier where my window at **832.70 MHz** (RBs 41–49, PUCCH included) decoded long narrowband bursts as clean 16-QAM.
 
-### Telkomsel at 881.3 MHz (Screenshot_2707)
-
-- **PUCCH in RB 0, 880.50–880.68 MHz**, continuous, with a fine comb texture in the waterfall.
-- **Bursts in RB 1 (880.68–880.86)** right next to it, some long and strong.
-- **3-RB bursts at RBs 6–8 (881.58–882.12)**, and more bursts from RB 9 (882.12 MHz) upwards.
-- A narrow line at **880.27 MHz**, just below the carrier, outside it. A spur or another system; it doesn't matter here.
-- **The gain was at maximum, 49.6 dB.** That's how weak this carrier is at my desk.
-
-So my suggested window, **881.31 MHz**, covers RBs 0–8 (880.50–882.12) exactly: PUCCH inside, the RB-1 bursts, and the 3-RB bursts at the top. The catch: when RB 9 is busy at the same time as RBs 6–8, those bursts touch the window's upper edge with the partial RB busy, and they'll show as cut. Telkomsel's window still has to be re-tested with the current version.
-
-### The 945.2 MHz cell at 898.0 MHz (Screenshot_2717)
+### Experiment 3: the 945.2 MHz cell at 898.0 MHz (Screenshot_2717)
 
 - **A long, strong burst in RB 10, 897.50–897.68 MHz**: exactly one resource block wide, lasting a large part of the waterfall.
 - **A narrow line at about 897.63 MHz** inside that RB, which carries on after the burst ends. I don't know what it is. A spur from the laptop or the dongle is as likely as anything (low confidence).
@@ -492,7 +497,7 @@ So my suggested window, **881.31 MHz**, covers RBs 0–8 (880.50–882.12) exact
 
 A 1-RB burst that lasts that long fits a phone with a steady trickle of data, like a voice call (VoLTE) on a fixed schedule. That's a guess (low confidence). The window **897.77 MHz** (RBs 7–15) would put it in the middle of the window.
 
-### The 945.2 MHz cell at 903.3 MHz (Screenshot_2714)
+### Experiment 3: the 945.2 MHz cell at 903.3 MHz (Screenshot_2714)
 
 - **A steady signal across RBs 37–39 (902.36–902.90 MHz)**, on for the whole waterfall. RB 39 is about 15 dB stronger than RBs 37–38, and the whole block has a fine vertical comb texture.
 - **Bursts of many widths from about 903.07 to 904.16 MHz.**
@@ -504,66 +509,113 @@ What the steady signal is remains open. Candidates: a phone with a persistent al
 
 ## Part 17: what the flowgraph showed
 
-![Fig. 11: How to read the PUSCH map and the resource-grid raster, with the patterns from my screenshots](lte_ul_pe_screens.svg)
+![Fig. 11: How to read the PUSCH map and the resource-grid raster, using Experiment 1 (Telkomsel, 881.30 MHz): the map cells read off the screenshot, what each RB column held, and a sketch of the resource grid](lte_ul_pe_screens.svg)
 
-Four flowgraph screenshots, from three window positions on the 945.2 MHz cell. First, how to read the displays.
+Five flowgraph screenshots: one from Experiment 1, four from three window positions in Experiment 3. First, how to read the displays; then Experiment 1 in detail, because it shows every kind of pattern the displays can produce.
 
 ### The displays
 
 **Spectrum** (top left): the 1.92 MHz window, flat in the middle, falling off sharply beyond ±0.9 MHz. That flat top is the edge-RB fix at work.
 
-**PUSCH map** (top right): the decoder's verdict, one coloured cell per RB per decoded slot. Each row holds **20 decoded slots × 9 RBs**; the x-axis numbers count slots in the row. The colours on my screen:
+**PUSCH map** (top right): the decoder's verdict, one coloured cell per RB per decoded slot. Each row holds **20 decoded slots × 9 RBs**; the x-axis numbers count slots in the row, and within each slot the 9 columns are the window's RBs from lowest to highest frequency. The colours, sampled from the map's own scale bar:
 
 | Value | Colour | Meaning |
 |---|---|---|
-| 0 | teal | empty |
-| 1–2 | cyan | QPSK / 16-QAM |
-| 3 | green | 64-QAM |
+| 0 | dark teal | empty: below the busy line (6 dB above noise) |
+| 1 | teal | QPSK |
+| 2 | bright cyan | 16-QAM |
+| 3 | light green | 64-QAM |
 | 4 | yellow | 256-QAM |
 | 5 | orange | unresolved: DMRS fine, no clean grid |
 | 6 | red | passed the PUCCH test |
-| 7 | salmon | cut by the window edge, or no DMRS match |
+| 7 | pink | cut by the window edge, or no DMRS match |
 | 8 | white | narrower than one RB |
 
-(The colours are as they look on my screen, roughly; the scale bar beside the map is the reference.) One subtlety the title hides. It says "one decoded frame", but the decoder only writes a row entry for **busy slots it actually decoded**: quiet slots and slots skipped for CPU leave no trace. So a row is exactly one 10 ms radio frame only when every slot is busy and every one gets decoded. Most of the time a row is simply "the next 20 decoded slots", and the x position is not a time within a frame.
+QPSK's teal is close to the empty background, so a QPSK cell is easy to miss at a glance; the QPSK constellation plot is the better place to see them.
 
-**Resource grid** (bottom left): the power of all 112 sub-carriers for 280 consecutive symbols (20 ms), refreshed every 0.2 s. Black is strong, light grey is noise.
+One subtlety the title hides. It says "one decoded frame", but the decoder only writes a row entry for **busy slots it actually decoded**: quiet slots and slots skipped for CPU leave no trace. So a row is exactly one 10 ms radio frame only when every slot is busy and every one gets decoded. Most of the time a row is simply "the next 20 decoded slots", and the x position is not a time within a frame. The map also only keeps the last 100 rows, while each constellation plot keeps its last 2000 points: a plot can still show 64-QAM after the map has scrolled past the last 64-QAM cell.
+
+**Resource grid** (bottom left): the power of all 112 sub-carriers for 280 consecutive symbols (20 ms), refreshed every 0.2 s. Black is strong, light grey is noise. Every 12 sub-carriers make one RB; at 881.30 MHz the axis runs from 880.46 MHz (sub-carrier −56) to 882.13 MHz (+55). The contrast depends on the RTL gain, because this branch has no AGC: if everything is black or washed out, move `grid_zmin` and `grid_zmax` together.
 
 **Constellations**: one plot per class, each holding the last 2000 points. They only change when a new phone of that class is decoded, so they stay full long after the map has moved on. A single dot at the centre means that plot hasn't received anything yet.
 
-### 903.89 MHz, RBs 41–49 (Screenshot_2712 and 2713)
+**How to use them together:** the resource grid shows what's on the air, the map shows what the decoder made of it, and when the two disagree (a strong black block in the grid, nothing decoded on the map) the `[why]` line for that frequency names the test that rejected it.
+
+### Experiment 1: Telkomsel, 881.30 MHz, RBs 0–8 (Screenshot_2825)
+
+The best uplink capture so far. All the numbers about the map below come from reading its 100 × 180 cells off the screenshot and matching each one to the scale bar (Fig. 11a and 11a2), so they're measurements of what was on my screen, not impressions.
+
+**The spectrum** is flat from about 880.46 to 882.13 MHz and falls off sharply outside: the window holds exactly the 9 RBs I aimed for.
+
+**The PUSCH map.** About 89 % of the cells are empty (dark teal). Of the busy ones:
+
+| Verdict | Share of busy cells |
+|---|---|
+| unresolved (orange) | 29 % |
+| cut / no DMRS (pink) | 28 % |
+| PUCCH (red) | 26 % |
+| QPSK / 16-QAM (teal / cyan) | 11 % |
+| narrower than one RB (white) | 7 % |
+
+That sounds unimpressive until you look at it per RB column (Fig. 11a2), which is where the map really talks:
+
+- **RB 0 (880.50 MHz): red.** It's the PUCCH RB, and it passes the PUCCH test in 17 % of decoded slots. In Gqrx the PUCCH strip looks solid, but per slot it's often below the 6 dB busy line: many short, weak reports rather than one loud signal.
+- **RB 1: rarely busy** (3 %), occasionally PUCCH-like.
+- **RB 2: empty** in 99.6 % of slots. That's the quiet gap Gqrx showed at 880.86–881.04 MHz, measured independently by the decoder.
+- **RB 3: small bursts**, 5 % of slots passing the PUCCH test. Either PUCCH resources reach this far in (the format 1 region can extend inward from the edge), or 1-RB data bursts are sneaking past the test, whose margin is thin (data scores up to 0.69, the threshold is 0.72). Medium-low confidence either way; a `[why]` line on 881.04–881.22 MHz will tell.
+- **RBs 4–8: the data.** Busy in 9–22 % of slots, with QPSK decodes, unresolved, cut and a few narrower-than-RB cells. The decodes are mostly single RBs.
+- **One recurring phone:** orange bars exactly **4 RBs wide**, at RBs 4–7 or 5–8, appear 66 times. A 4-RB allocation whose DMRS matches but whose data never fits a grid: a weak phone, a 64-QAM phone just under the 20 dB line, or two phones from neighbouring cells on the same RBs (my guess, low-medium confidence).
+- **Pink in RB 8**, the top column: allocations that continue past the window's top edge (RB 9 and up was busy in Gqrx too).
+
+**The resource grid** (sketched in Fig. 11b with the positions measured from the screenshot):
+
+- **A dark block in RB 0**, sub-carriers about −53 to −42, lasting about 140 symbols (about 10 ms), busy in most but not all of them. A strong nearby phone on the PUCCH: the same yellow patch Gqrx showed at 880.50–880.68 MHz.
+- **Short black dashes** scattered over RBs 3–8, one symbol tall and a few to a dozen sub-carriers long: small bursts, and the DMRS rows of weak phones (a DMRS has the same power on every sub-carrier, so it stands out as an even line while the data symbols around it look speckled).
+- **A uniform dark strip along the bottom edge**: start-up or not-yet-filled rows, not a signal.
+
+**The constellations:**
+
+- **QPSK**: four very tight clusters. Judging by cluster size against their spacing, roughly 25 dB MER or better (medium confidence; the `[pusch]` line prints the real figure).
+- **16-QAM**: a clean 4 × 4 grid with a handful of stray points, typically from the phase tracker at the start of a burst.
+- **64-QAM**: a recognisable 8 × 8 grid, fuzzier than the others, around 20–21 dB, right at the classifier's acceptance edge. Some 64-QAM bursts are therefore probably landing in "unresolved" instead.
+- **256-QAM**: empty.
+- **Unresolved**: a dense cloud with a visible gap along the horizontal axis, so not pure noise: probably the recurring 4-RB phone and other borderline cases.
+
+**What Experiment 1 shows:** with PUCCH in the first column and the window on the carrier edge, the scheduler fills the next few RBs with small allocations, and those are exactly what a 9-RB keyhole can decode. It's the edge rule from Part 1, in its best form. Still missing from this run: the `DMRS:` line (u = 29 or PCI 389) and a `[why]` block on one of the orange 4-RB bars.
+
+### Experiment 3a: 903.89 MHz, RBs 41–49 (Screenshot_2712 and 2713)
 
 - **16-QAM and 64-QAM**, both clean: 16 and 64 tight clusters, the 64-QAM grid clearly 8 × 8. From the cluster size relative to their spacing I'd put the 64-QAM at roughly 22–25 dB MER (medium confidence; the `[pusch]` line prints the real number).
 - **QPSK, 256-QAM and unresolved are empty** (one dot at the centre).
-- **The map is mostly teal**, with short salmon lines (wider bursts, cut) and a few white cells (narrower than one RB). Few phones were transmitting in these 9 RBs, and the ones that did were mostly wider than the window.
+- **The map is mostly teal**, with short pink lines (wider bursts, cut) and a few white cells (narrower than one RB). Few phones were transmitting in these 9 RBs, and the ones that did were mostly wider than the window.
 - **The resource grid** (2713) shows a faint dark band across the whole width near the top: a weak phone with a wide allocation, several symbols long. A few short dark lines on the left are smaller bursts.
 - **The dark-grey slab** in the lower half of 2712's grid isn't a signal. It's rows the raster hadn't filled yet: its blank buffer reads 0 dB, which is dark on a −40…+10 dB scale. The constellations in 2712 and 2713 are identical point for point, so the two shots were taken close together, and 2712 soon after starting (medium confidence).
 
-### 902.99 MHz, RBs 36–44 (Screenshot_2715)
+### Experiment 3b: 902.99 MHz, RBs 36–44 (Screenshot_2715)
 
-- **The cleanest 64-QAM of all four shots**: very tight clusters, a perfect 8 × 8. Until this shot 902.99 MHz was only a suggestion; now it's confirmed to work.
+- **The cleanest 64-QAM of all the shots**: very tight clusters, a perfect 8 × 8. Until this shot 902.99 MHz was only a suggestion; now it's confirmed to work.
 - **QPSK and 16-QAM are empty** in this shot.
-- **The map is mostly salmon (7) against teal**, with two short red stripes (PUCCH test passed) at fixed positions in the row, and a few white cells. Away from the edge, most bursts are wider than the window, as expected.
+- **The map is mostly pink (7) against teal**, with two short red stripes (PUCCH test passed) at fixed positions in the row, and a few white cells. Away from the edge, most bursts are wider than the window, as expected.
 - **The resource grid** has a few short dark bursts on the left and **one thin line across the whole width**, a single symbol with energy everywhere. A wideband SRS in a subframe's last symbol looks exactly like that (medium confidence).
 - **The spectrum is flat**: the steady RB 37–39 signal from Gqrx isn't visible in this shot. It may simply not have been on at that moment.
 
-### About 903.2 MHz (Screenshot_2716)
+### Experiment 3c: about 903.2 MHz (Screenshot_2716)
 
 I read the window centre off the spectrum axis as about 903.2 MHz, so this is probably the handover's suggested 903.17 MHz (RBs 37–45), with the steady RB 37–39 signal at the lower edge.
 
 - **All three plots have points: QPSK, 16-QAM and 64-QAM.** QPSK and 16-QAM are crisp; 64-QAM is visibly fuzzier, from weaker phones, probably near 20 dB. The unresolved plot has a scatter of points too.
 - **The spectrum** shows a gentle hump around 902.75–902.9 MHz: RB 39, the strongest part of the steady signal.
 - **The resource grid** has a block of dark columns near the left edge, busy in many rows with short gaps: that's the steady signal, intermittent at the scale of single symbols. In the bottom rows a wider dark patch appears with lighter vertical lines through it, which again suggests a comb-like structure.
-- **The map is the busiest of the four**: lots of salmon, a few cyan cells (the QPSK and 16-QAM decodes), white cells, and a few things worth a closer look:
+- **The map is the busiest of the Experiment 3 shots**: lots of pink, a few teal and cyan cells (the QPSK and 16-QAM decodes), white cells, and a few things worth a closer look:
   - **vertical stripes**, entries in the same position of every row, including a red one (PUCCH test passed). If the steady signal keeps every slot busy, and the CPU keeps up, rows really are consecutive 10 ms frames here, and a stripe is something that repeats every 10 ms. Periodic PUCCH reports or SRS would do exactly that (my guess, low-medium confidence);
-  - **a tall salmon block** covering a whole slot group or two for a few dozen rows: one phone wider than the window, transmitting in the same slot of every row for a while;
-  - **one thin salmon row** across half the map: a single burst covering the whole window for several milliseconds.
+  - **a tall pink block** covering a whole slot group or two for a few dozen rows: one phone wider than the window, transmitting in the same slot of every row for a while;
+  - **one thin pink row** across half the map: a single burst covering the whole window for several milliseconds.
 
-**What this says about the steady signal (open issue 2):** its RBs mostly came out as 7, with occasional 6 (the PUCCH test). That's consistent with something PUCCH-like or comb-like touching the window edge, but it isn't conclusive. The `[why]` lines at 903.17 and 897.77 MHz will settle it: they print, for each busy run, its frequency, strength, busy tones per RB, PUCCH score, DMRS match and verdict.
+**What this says about the steady signal (an open question):** its RBs mostly came out as 7, with occasional 6 (the PUCCH test). That's consistent with something PUCCH-like or comb-like touching the window edge, but it isn't conclusive. The `[why]` lines at 903.17 and 897.77 MHz will settle it: they print, for each busy run, its frequency, strength, busy tones per RB, PUCCH score, DMRS match and verdict.
 
 ### The takeaway
 
-Three windows on the same carrier, all with clean 64-QAM, and two with 16-QAM; QPSK showed up near the steady signal. Small phones at the top of this carrier are being told to use 64-QAM regularly: they're close to the tower, or the tower is generous. And most of what the map shows is still salmon: with a 9-RB keyhole, most bursts are simply wider than I can see.
+Experiment 1 is the reference: a window on the carrier's edge, PUCCH in its first column, and the scheduler's small allocations right next to it, which gave the densest map and all three constellations at once. Experiment 3 shows the same rule from the other side of a different carrier: clean 64-QAM in three windows near the top edge, and nothing at the centre. Small phones near both towers are regularly told to use 64-QAM; they're close to the tower, or the tower is generous. And even in Experiment 1, a good share of the busy cells are still pink or orange: with a 9-RB keyhole, some phones are simply wider than I can see, and some are too weak or too crowded to resolve.
 
 ---
 
@@ -610,7 +662,7 @@ Every 4000 slots (2 s). A slowly creeping CFO is the dongle's crystal warming up
 
 ```
 [why] slot N, data symbols [0, 1, 2, 4, 5, 6]:
-  903.xxx MHz .. 903.xxx MHz (2 RB, xx dB): verdict 16QAM | busy tones/RB 12 12 | PUCCH test x.xx x.xx (>0.72 = PUCCH) | DMRS sym3 x.xx (next x.xx, need 0.65) | flatness per symbol … | touches window edge, partial RB busy
+  881.xxx MHz .. 881.xxx MHz (2 RB, xx dB): verdict 16QAM | busy tones/RB 12 12 | PUCCH test x.xx x.xx (>0.72 = PUCCH) | DMRS sym3 x.xx (next x.xx, need 0.65) | flatness per symbol … | touches window edge, partial RB busy
 ```
 Once a second, one line per busy run in one slot. This is the line to send me when something looks odd. Field by field:
 - **data symbols**: which symbols are used for data; 6 is missing when an SRS was detected;
@@ -623,7 +675,7 @@ Once a second, one line per busy run in one slot. This is the line to send me wh
 - **touches window edge**: present if the run is cut.
 
 ```
-[dmrs] DMRS: sequence group u = 24 in n of m slots -> group hopping OFF; PCI mod 30 = 24 (if the cell uses delta_ss = 0)
+[dmrs] DMRS: sequence group u = 29 in n of m slots -> group hopping OFF; PCI mod 30 = 29 (if the cell uses delta_ss = 0)
 ```
 or
 ```
@@ -683,15 +735,15 @@ One slot raised a Python error. The decoder skips it and carries on, so the flow
 1. **Find the cell's downlink** and run `lte_mib_qam.grc` on it: note the bandwidth (from the MIB) and the PCI.
 2. **Uplink centre = downlink − 45 MHz.** For a 10 MHz carrier the occupied part is centre ± 4.5 MHz.
 3. **Check it in Gqrx:** look for the PUCCH strip at an edge and bursts whose edges fall on a 180 kHz grid.
-4. **Window centre = edge ± 0.81 MHz.** Enter it in **Window centre**, set **RTL ppm** (34 here) and **gain** (30 dB to start, 35–40 at weak sites; if you need Gqrx's maximum, as at 881.3 MHz, the carrier is very weak there).
+4. **Window centre = edge ± 0.81 MHz.** Enter it in **Window centre** (881.30 MHz for Experiment 1), set **RTL ppm** (34 here) and **gain** (30 dB to start, which was enough for Experiment 1; 35–40 at weak sites).
 5. **Run.** Within a second or two: `[sync] locked`; within a few seconds of traffic: `[learn]` lines, possibly a shift, then `locked by DMRS search`. Then the map fills, constellations appear, `[why]` once a second, `[pusch]` every 5 s.
 6. **Check the grid phase:** if the `[learn]` line reports φ above 4, move the window by ((φ + 4) mod 12 − 6) × 15 kHz.
-7. **Check the cell:** the `DMRS:` line should say u = 24 (or PCI 114) on the 945.2 MHz cell, u = 29 (or PCI 389) on Telkomsel.
+7. **Check the cell:** the `DMRS:` line should say u = 29 (or PCI 389) on Telkomsel, u = 24 (or PCI 114) on the 945.2 MHz cell.
 
 A few notes:
 
 - **`searching…` forever:** no traffic, or the window is outside the carrier.
-- **Map almost all salmon:** most bursts are wider than the window. Move to an edge.
+- **Map almost all pink:** most bursts are wider than the window. Move to an edge.
 - **Every burst at one window edge shows as cut:** an always-busy RB (often PUCCH) is sitting just outside that edge. Move by one RB (0.18 MHz) so it's inside.
 - **`busy slots skipped for CPU` large:** raise `cpu_budget` on a fast PC, or accept seeing a sample.
 - **`O` characters in the console:** samples are being dropped. Close other programs.
@@ -700,9 +752,9 @@ A few notes:
 
 ## TODO
 
-- **Re-test Telkomsel at 881.31 MHz** with this version, and capture the `[learn]`, `[why]`, `[pusch]` and `DMRS:` lines.
+- **Capture the console in Experiment 1** (881.30 MHz): the `DMRS:` line (expect u = 29 or PCI 389), the `[pusch]` line, and `[why]` blocks for the orange 4-RB bars and for RB 3 (881.04–881.22 MHz), which sometimes passes the PUCCH test.
 - **Identify the steady RB 37–39 signal and the RB 10 burst** on the 945.2 MHz cell, with `[why]` lines at 903.17 and 897.77 MHz.
-- **Confirm the PCI cross-check on air** (u = 24 or PCI 114 at 903.89 MHz).
+- **Confirm the PCI cross-check on the 945.2 MHz cell** (u = 24 or PCI 114 at 903.89 MHz).
 - **Confirm Band 5's bandwidth** from its MIB at 874.0 MHz before trying the lower edge at 825.31 MHz.
 - **Fix the stale advice** in the Sync block's CPU warning, and rename the `[grid]` reference in the window-centre comment.
 - **Make the PUSCH map honest about time:** mark skipped and quiet slots, so that a row is always one radio frame.
@@ -716,4 +768,4 @@ A few notes:
 - The **GNU Radio** project, and **radioconda** for making it painless on Windows.
 - **3GPP**, for TS 36.211: the uplink chapter is dense, but everything this receiver relies on is in it.
 - **srsRAN**, whose phone-side encoder generated every test signal this decoder was checked against, and whose DMRS tables I copied rather than typing 1,080 letters myself.
-- **The phones around my desk**, which never knew they were being admired: especially whoever sits near the 945.2 MHz cell's tower and gets told to use 64-QAM.
+- **The phones around my desk**, which never knew they were being admired: especially whoever sits next to Telkomsel's lower carrier edge sending small QPSK and 16-QAM bursts, and whoever near the 945.2 MHz cell's tower gets told to use 64-QAM.
