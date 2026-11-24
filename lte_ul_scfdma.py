@@ -13,6 +13,7 @@ from PyQt5 import Qt
 from gnuradio import qtgui
 from PyQt5 import QtCore
 from gnuradio import blocks
+import pmt
 from gnuradio import blocks, gr
 from gnuradio import eng_notation
 from gnuradio import fft
@@ -26,7 +27,6 @@ from PyQt5 import Qt
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import gr, pdu
-from gnuradio import soapy
 import lte_ul_scfdma_dec as dec  # embedded python block
 import lte_ul_scfdma_sync as sync  # embedded python block
 import lte_ul_scfdma_ul as ul  # embedded python module
@@ -75,7 +75,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         self.grid_zmin = grid_zmin = -40
         self.grid_zmax = grid_zmax = 10
         self.gain = gain = 30
-        self.f_ul = f_ul = 832.70e6
+        self.f_ul = f_ul = 881.3e6
         self.decode_every = decode_every = 1
         self.cpu_budget = cpu_budget = 0.5
         self.chan_taps = chan_taps = firdes.low_pass(1.0, rtl_rate, 900e3, 100e3, window.WIN_HAMMING)
@@ -85,24 +85,6 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         # Blocks
         ##################################################
 
-        self._ppm_tool_bar = Qt.QToolBar(self)
-        self._ppm_tool_bar.addWidget(Qt.QLabel("RTL ppm" + ": "))
-        self._ppm_line_edit = Qt.QLineEdit(str(self.ppm))
-        self._ppm_tool_bar.addWidget(self._ppm_line_edit)
-        self._ppm_line_edit.editingFinished.connect(
-            lambda: self.set_ppm(eng_notation.str_to_num(str(self._ppm_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._ppm_tool_bar, 0, 1, 1, 1)
-        for r in range(0, 1):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(1, 2):
-            self.top_grid_layout.setColumnStretch(c, 1)
-        self._gain_range = qtgui.Range(0, 49.6, 0.1, 30, 200)
-        self._gain_win = qtgui.RangeWidget(self._gain_range, self.set_gain, "RTL gain [dB]", "counter_slider", float, QtCore.Qt.Horizontal)
-        self.top_grid_layout.addWidget(self._gain_win, 0, 2, 1, 1)
-        for r in range(0, 1):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(2, 3):
-            self.top_grid_layout.setColumnStretch(c, 1)
         self._f_ul_tool_bar = Qt.QToolBar(self)
         self._f_ul_tool_bar.addWidget(Qt.QLabel("Window centre [Hz]" + ": "))
         self._f_ul_line_edit = Qt.QLineEdit(str(self.f_ul))
@@ -122,6 +104,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         for c in range(3, 4):
             self.top_grid_layout.setColumnStretch(c, 1)
         self.v2s = blocks.vector_to_stream(gr.sizeof_gr_complex*1, 128)
+        self.thr = blocks.throttle( gr.sizeof_gr_complex*1, (rtl_rate/2), True, 0 if "auto" == "auto" else max( int(float(0.1) * (rtl_rate/2)) if "auto" == "time" else int(0.1), 1) )
         self.sync = sync.blk(lib=ul, verbose=True)
         self.sync.set_min_output_buffer(2048)
         self.spec = qtgui.freq_sink_c(
@@ -173,47 +156,23 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setColumnStretch(c, 1)
         self.s2v = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 112)
         self.s2v.set_min_output_buffer(16384)
-        self.rtl = None
-        dev = 'driver=rtlsdr'
-        stream_args = 'bufflen=16384'
-        tune_args = ['']
-        settings = ['']
-
-        def _set_rtl_gain_mode(channel, agc):
-            self.rtl.set_gain_mode(channel, agc)
-            if not agc:
-                  self.rtl.set_gain(channel, self._rtl_gain_value)
-        self.set_rtl_gain_mode = _set_rtl_gain_mode
-
-        def _set_rtl_gain(channel, name, gain):
-            self._rtl_gain_value = gain
-            if not self.rtl.get_gain_mode(channel):
-                self.rtl.set_gain(channel, gain)
-        self.set_rtl_gain = _set_rtl_gain
-
-        def _set_rtl_bias(bias):
-            if 'biastee' in self._rtl_setting_keys:
-                self.rtl.write_setting('biastee', bias)
-        self.set_rtl_bias = _set_rtl_bias
-
-        self.rtl = soapy.source(dev, "fc32", 1, "",
-                                  stream_args, tune_args, settings)
-
-        self._rtl_setting_keys = [a.key for a in self.rtl.get_setting_info()]
-
-        self.rtl.set_sample_rate(0, rtl_rate)
-        self.rtl.set_frequency(0, f_ul)
-        self.rtl.set_frequency_correction(0, ppm)
-        self.set_rtl_bias(bool(False))
-        self._rtl_gain_value = gain
-        self.set_rtl_gain_mode(0, bool(False))
-        self.set_rtl_gain(0, 'TUNER', gain)
         self.rs = filter.rational_resampler_ccc(
                 interpolation=4,
                 decimation=5,
                 taps=[],
                 fractional_bw=0.45)
         self.rs.set_min_output_buffer(2097152)
+        self._ppm_tool_bar = Qt.QToolBar(self)
+        self._ppm_tool_bar.addWidget(Qt.QLabel("RTL ppm" + ": "))
+        self._ppm_line_edit = Qt.QLineEdit(str(self.ppm))
+        self._ppm_tool_bar.addWidget(self._ppm_line_edit)
+        self._ppm_line_edit.editingFinished.connect(
+            lambda: self.set_ppm(eng_notation.str_to_num(str(self._ppm_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._ppm_tool_bar, 0, 1, 1, 1)
+        for r in range(0, 1):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(1, 2):
+            self.top_grid_layout.setColumnStretch(c, 1)
         self.ofdm_fft = fft.fft_vcc(128, True, window.rectangular(128), True, 1)
         self.mdbg = blocks.message_debug(True, gr.log_levels.info)
         self.m2str = pdu.pdu_to_tagged_stream(gr.types.float_t, 'packet_len')
@@ -262,6 +221,15 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         self.gmag = blocks.complex_to_mag_squared(1)
         self.gdec = blocks.keep_m_in_n(gr.sizeof_gr_complex, (280 * 112), (2800 * 112), 0)
         self.gdb = blocks.nlog10_ff(10, 1, 0)
+        self._gain_range = qtgui.Range(0, 49.6, 0.1, 30, 200)
+        self._gain_win = qtgui.RangeWidget(self._gain_range, self.set_gain, "RTL gain [dB]", "counter_slider", float, QtCore.Qt.Horizontal)
+        self.top_grid_layout.addWidget(self._gain_win, 0, 2, 1, 1)
+        for r in range(0, 1):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(2, 3):
+            self.top_grid_layout.setColumnStretch(c, 1)
+        self.fsrc = blocks.file_source(gr.sizeof_gr_complex*1, 'C:\\Users\\Handiko\\Documents\\gqrx_20261124_104115_881300000_2400000_fc.raw', True, 0, 0)
+        self.fsrc.set_begin_tag(pmt.PMT_NIL)
         self.dec = dec.blk(lib=ul, decode_every=decode_every, cpu_budget=cpu_budget, f_center=f_ul, diag=True, verbose=True)
         self.dcb = filter.dc_blocker_cc(4096, True)
         self.cq64 = qtgui.const_sink_c(
@@ -290,7 +258,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             0, 0, 0, 0, 0]
         markers = [0, 0, 0, 0, 0,
             0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+        alphas = [0.5, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
         for i in range(1):
@@ -336,7 +304,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             0, 0, 0, 0, 0]
         markers = [0, 0, 0, 0, 0,
             0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+        alphas = [0.5, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
         for i in range(1):
@@ -382,7 +350,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             0, 0, 0, 0, 0]
         markers = [0, 0, 0, 0, 0,
             0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+        alphas = [0.5, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
         for i in range(1):
@@ -428,7 +396,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             0, 0, 0, 0, 0]
         markers = [0, 0, 0, 0, 0,
             0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+        alphas = [0.5, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
         for i in range(1):
@@ -474,7 +442,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
             0, 0, 0, 0, 0]
         markers = [0, 0, 0, 0, 0,
             0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
+        alphas = [0.5, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
         for i in range(1):
@@ -553,6 +521,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         self.msg_connect((self.dec, 'sync_ctrl'), (self.sync, 'ctrl'))
         self.connect((self.chan, 0), (self.rs, 0))
         self.connect((self.dcb, 0), (self.chan, 0))
+        self.connect((self.fsrc, 0), (self.thr, 0))
         self.connect((self.gdb, 0), (self.gras, 0))
         self.connect((self.gdec, 0), (self.gmag, 0))
         self.connect((self.gmag, 0), (self.gdb, 0))
@@ -562,9 +531,9 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
         self.connect((self.ofdm_fft, 0), (self.v2s, 0))
         self.connect((self.rs, 0), (self.spec, 0))
         self.connect((self.rs, 0), (self.sync, 0))
-        self.connect((self.rtl, 0), (self.dcb, 0))
         self.connect((self.s2v, 0), (self.dec, 0))
         self.connect((self.sync, 0), (self.ofdm_fft, 0))
+        self.connect((self.thr, 0), (self.dcb, 0))
         self.connect((self.v2s, 0), (self.keep112, 0))
 
 
@@ -582,7 +551,7 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
     def set_rtl_rate(self, rtl_rate):
         self.rtl_rate = rtl_rate
         self.set_chan_taps(firdes.low_pass(1.0, self.rtl_rate, 900e3, 100e3, window.WIN_HAMMING))
-        self.rtl.set_sample_rate(0, self.rtl_rate)
+        self.thr.set_sample_rate((self.rtl_rate/2))
 
     def get_samp_rate(self):
         return self.samp_rate
@@ -597,7 +566,6 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
     def set_ppm(self, ppm):
         self.ppm = ppm
         Qt.QMetaObject.invokeMethod(self._ppm_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.ppm)))
-        self.rtl.set_frequency_correction(0, self.ppm)
 
     def get_grid_zmin(self):
         return self.grid_zmin
@@ -616,7 +584,6 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
 
     def set_gain(self, gain):
         self.gain = gain
-        self.set_rtl_gain(0, 'TUNER', self.gain)
 
     def get_f_ul(self):
         return self.f_ul
@@ -624,7 +591,6 @@ class lte_ul_scfdma(gr.top_block, Qt.QWidget):
     def set_f_ul(self, f_ul):
         self.f_ul = f_ul
         Qt.QMetaObject.invokeMethod(self._f_ul_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.f_ul)))
-        self.rtl.set_frequency(0, self.f_ul)
         self.spec.set_frequency_range(self.f_ul, self.samp_rate)
 
     def get_decode_every(self):
