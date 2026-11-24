@@ -460,6 +460,7 @@ The simulation was clean. The air wasn't. Here's what happened, in order.
 
 ## Part 16: what Gqrx showed
 
+![](gqrx.png)
 ![Fig. 10: The three uplink carriers as Experiments 1–3: what Gqrx showed in each, and which windows I ran](lte_ul_pe_onair.svg)
 
 Before the flowgraph, Gqrx. A 2.4 MHz Gqrx view with fine FFT resolution is the best way to choose a window: it shows where the PUCCH is, which RBs are busy, and how wide the bursts are. All frequencies below are read off the screenshots (650 pixels per MHz on my screen), so treat them as ±5 kHz.
