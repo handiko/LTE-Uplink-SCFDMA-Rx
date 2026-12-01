@@ -772,3 +772,6 @@ A few notes:
 - **3GPP**, for TS 36.211: the uplink chapter is dense, but everything this receiver relies on is in it.
 - **srsRAN**, whose phone-side encoder generated every test signal this decoder was checked against, and whose DMRS tables I copied rather than typing 1,080 letters myself.
 - **The phones around my desk**, which never knew they were being admired: especially whoever sits next to Telkomsel's lower carrier edge sending small QPSK and 16-QAM bursts, and whoever near the 945.2 MHz cell's tower gets told to use 64-QAM.
+
+__[GNU RADIO PROJECT INDEX](https://handiko.github.io/GNU-Radio-Projects-Index/)__
+
